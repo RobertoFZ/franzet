@@ -5,41 +5,30 @@ import { cases } from "@/lib/cases";
 export const metadata: Metadata = {
   title: "Casos y proyectos",
   description:
-    "Robertito Dashboard, Software Factory y Zinual: proyectos y decisiones de ingeniería de Roberto Franco.",
+    "Panel de Robertito, Software Factory y Zinual: proyectos y decisiones de ingeniería de Roberto Franco.",
   alternates: { canonical: "/casos" },
 };
 export default function CasesPage() {
   return (
     <>
       <div className="rf-page-intro rf-wrap">
-        <p className="rf-eyebrow">PROYECTOS Y APRENDIZAJES</p>
-        <h1>
-          Decisiones detrás
-          <br />
-          <em>del código.</em>
-        </h1>
+        <h1>Proyectos seleccionados</h1>
         <p className="rf-lead">
-          Proyectos propios para mostrar cómo conecto herramientas, organizo
-          procesos y resuelvo problemas de ingeniería.
+          Herramientas y pilotos para reunir información, coordinar tareas y desarrollar productos.
         </p>
       </div>
       <div className="rf-cases-list rf-wrap">
-        {cases.map((project, index) => (
+        {cases.map((project) => (
           <article key={project.slug} className="rf-case-row">
             <p className="rf-case-index">
-              0{index + 1} / {project.category}
+              {project.classification}
             </p>
             <div>
               <h2>{project.name}</h2>
               <p>{project.description}</p>
-              <div className="rf-tags">
-                {project.tags.map((tag) => (
-                  <span key={tag}>{tag}</span>
-                ))}
-              </div>
             </div>
             <ActionLink href={`/casos/${project.slug}`} variant="outline">
-              Explorar el caso
+              Ver {project.name}
             </ActionLink>
           </article>
         ))}

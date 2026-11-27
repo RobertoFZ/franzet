@@ -4,12 +4,12 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import ActionLink from "./ActionLink";
 import Brand from "./Brand";
-import { advisoryHref } from "@/lib/site";
+import { discovery } from "@/lib/site";
 const links = [
-  { href: "/", label: "Inicio" },
-  { href: "/asesorias", label: "Asesorías" },
-  { href: "/casos", label: "Casos" },
-  { href: "/#sobre-mi", label: "Sobre mí" },
+  { href: "/#soluciones", label: "Soluciones" },
+  { href: "/casos", label: "Proyectos" },
+  { href: "/#sobre-mi", label: "Estudio" },
+  { href: "/asesorias", label: "Asesoría técnica" },
 ];
 export default function SiteHeader() {
   const pathname = usePathname();
@@ -27,6 +27,9 @@ export default function SiteHeader() {
   }, [open]);
   return (
     <header className="rf-header">
+      <noscript>
+        <style>{".rf-header .rf-menu-toggle { display: none } .rf-header .rf-nav { display: flex; visibility: visible; opacity: 1; max-height: none; transform: none; margin-top: 0 }"}</style>
+      </noscript>
       <div className="rf-header-inner rf-wrap">
         <Brand />
         <button
@@ -35,7 +38,7 @@ export default function SiteHeader() {
           className="rf-menu-toggle"
           aria-expanded={open}
           aria-controls="site-navigation"
-          onClick={() => setOpen(!open)}
+          onClick={() => setOpen((expanded) => !expanded)}
         >
           Menú <span aria-hidden="true">{open ? "−" : "+"}</span>
         </button>
@@ -61,7 +64,7 @@ export default function SiteHeader() {
           ))}
         </nav>
         <div className="rf-header-cta">
-          <ActionLink href={advisoryHref()}>Hablemos</ActionLink>
+          <ActionLink href={discovery.href} onNavigate={() => setOpen(false)}>{discovery.cta}</ActionLink>
         </div>
       </div>
     </header>

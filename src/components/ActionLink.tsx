@@ -1,15 +1,14 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-export function Arrow() {
-  return <span aria-hidden="true">↗</span>;
-}
 export default function ActionLink({
   href,
   children,
   variant = "primary",
+  onNavigate,
 }: {
   href: string;
   children: ReactNode;
+  onNavigate?: () => void;
   variant?: "primary" | "text" | "light" | "outline";
 }) {
   const className =
@@ -17,9 +16,8 @@ export default function ActionLink({
       ? "rf-text-link"
       : `rf-action${variant === "primary" ? "" : ` rf-action-${variant}`}`;
   return (
-    <Link href={href} className={className}>
+    <Link href={href} className={className} onNavigate={onNavigate}>
       {children}
-      <Arrow />
     </Link>
   );
 }

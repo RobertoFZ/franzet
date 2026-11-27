@@ -18,12 +18,7 @@ export default async function AdvisoryPage({ searchParams }: Props) {
   return (
     <>
       <div className="rf-page-intro rf-wrap">
-        <p className="rf-eyebrow">ASESORÍA INDIVIDUAL · SOFTWARE + IA</p>
-        <h1>
-          Destraba
-          <br />
-          <em>tu proyecto.</em>
-        </h1>
+        <h1>Asesoría de software e IA</h1>
         <p className="rf-lead">
           Trae una decisión técnica, un flujo con IA que no está funcionando o
           código que necesita una segunda mirada.
@@ -31,11 +26,7 @@ export default async function AdvisoryPage({ searchParams }: Props) {
       </div>
       <div className="rf-advisory-layout rf-wrap">
         <div>
-          <h2>
-            Tu caso.
-            <br />
-            <em>Una sesión con foco.</em>
-          </h2>
+          <h2>Qué incluye la asesoría</h2>
           <p className="rf-body-lead">
             Trabajamos sobre un problema acordado. Revisamos el contexto,
             exploramos alternativas y definimos qué hacer después.
@@ -70,11 +61,11 @@ export default async function AdvisoryPage({ searchParams }: Props) {
           </dl>
         </div>
         <aside className="rf-price-card">
-          <p className="rf-eyebrow">{advisory.name}</p>
+          <p className="rf-caption">{advisory.name}</p>
           <div className="rf-price">
             {advisory.price} <span>{advisory.currency}</span>
           </div>
-          <p>Pago único · sesión de {advisory.duration}</p>
+          <p>Sesión de {advisory.duration} con pago único.</p>
           <hr />
           <ul>
             <li>Preparación previa</li>
@@ -89,12 +80,7 @@ export default async function AdvisoryPage({ searchParams }: Props) {
         </aside>
       </div>
       <section className="rf-section rf-wrap">
-        <p className="rf-eyebrow">ANTES DE RESERVAR</p>
-        <h2>
-          Para saber
-          <br />
-          <em>si encajamos.</em>
-        </h2>
+        <h2>¿Para quién es?</h2>
         <div className="rf-fit-grid">
           <div>
             <h3>Esta sesión te puede ayudar si…</h3>
@@ -123,12 +109,7 @@ export default async function AdvisoryPage({ searchParams }: Props) {
         aria-labelledby="request-title"
       >
         <div>
-          <p className="rf-eyebrow">PRIMER PASO</p>
-          <h2 id="request-title">
-            Cuéntame
-            <br />
-            <em>tu caso.</em>
-          </h2>
+          <h2 id="request-title">Cuéntame tu caso</h2>
           <p>
             Reviso el contexto y confirmamos si puedo ayudarte. Después
             acordamos horario y pago.
@@ -141,12 +122,7 @@ export default async function AdvisoryPage({ searchParams }: Props) {
         <ContactForm key={initialFocus} initialFocus={initialFocus} />
       </section>
       <section className="rf-section rf-wrap rf-faq">
-        <p className="rf-eyebrow">PREGUNTAS FRECUENTES</p>
-        <h2>
-          Antes de
-          <br />
-          <em>dar el paso.</em>
-        </h2>
+        <h2>Preguntas frecuentes</h2>
         {[
           [
             "¿Necesito saber programar?",

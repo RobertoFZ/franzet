@@ -29,6 +29,10 @@ export function buildContactDraft(details: ContactDetails) {
     "",
     "Gracias.",
   ];
+  return createDraft(subject, lines);
+}
+
+function createDraft(subject: string, lines: string[]) {
   const body = lines.join("\n").replace(/\r\n|\r|\n/g, "\r\n");
   return {
     subject,
@@ -36,6 +40,26 @@ export function buildContactDraft(details: ContactDetails) {
     href: `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
     copyText: `Para: ${site.email}\r\nAsunto: ${subject}\r\n\r\n${body}`,
   };
+}
+
+export function buildDiscoveryDraft(details: {
+  name: string;
+  business: string;
+  contact: string;
+  context: string;
+}) {
+  return createDraft("Llamada introductoria con Franzet", [
+    "Hola, Roberto.",
+    "",
+    "Me interesa una llamada introductoria para platicar sobre mi negocio.",
+    "",
+    `Nombre: ${details.name.trim()}`,
+    `Negocio: ${details.business.trim()}`,
+    `Correo o WhatsApp: ${details.contact.trim()}`,
+    "",
+    "Lo que me gustaría mejorar:",
+    details.context.trim(),
+  ]);
 }
 
 export type ContactDraft = ReturnType<typeof buildContactDraft>;

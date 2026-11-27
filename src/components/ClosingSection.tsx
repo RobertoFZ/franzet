@@ -1,15 +1,11 @@
 import ActionLink from "./ActionLink";
-import { advisoryHref } from "@/lib/site";
+import { discovery } from "@/lib/site";
 export default function ClosingSection() {
   return (
     <section className="rf-closing rf-wrap">
-      <p className="rf-eyebrow">EMPECEMOS POR TU CASO</p>
-      <h2>
-        ¿Qué estás
-        <br />
-        <em>intentando resolver?</em>
-      </h2>
-      <ActionLink href={advisoryHref()}>Solicitar asesoría</ActionLink>
+      <h2>¿Qué te gustaría mejorar?</h2>
+      <p>Cuéntame cómo trabaja tu negocio en una llamada introductoria gratuita.</p>
+      <ActionLink href={discovery.href}>{discovery.cta}</ActionLink>
     </section>
   );
 }

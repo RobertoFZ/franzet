@@ -1,10 +1,13 @@
 export const site = {
-  name: "Roberto Franco",
+  name: "Franzet",
+  founder: "Roberto Franco",
   url: "https://franzet.com",
   email: "roberto@franzet.com",
   description:
-    "Asesorías prácticas de software e IA con Roberto Franco. Trabajamos sobre tu proyecto para incorporar agentes, revisar código y resolver decisiones técnicas.",
+    "Estudio independiente de tecnología en Mérida. Automatización, sitios web y software a la medida para que las pymes atiendan mejor y reduzcan el trabajo manual.",
 };
+
+export const discovery = { cta: "Hablemos de tu negocio", href: "/#contacto" };
 
 export const focusOptions = [
   { value: "agents", label: "Incorporar agentes a mi flujo" },

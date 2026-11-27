@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-export const alt = "Roberto Franco · Asesorías de software e IA";
+export const alt = "Franzet | Menos trabajo manual. Más negocio.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export default function OpenGraphImage() {
@@ -12,13 +12,13 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#f6f3ec",
-          color: "#26372f",
+          background: "#f4f2ed",
+          color: "#19221d",
           padding: "60px 72px",
         }}
       >
         <div style={{ display: "flex", fontSize: 26 }}>
-          Roberto Franco / SOFTWARE + IA
+          Franzet
         </div>
         <div
           style={{
@@ -29,8 +29,8 @@ export default function OpenGraphImage() {
             letterSpacing: "-3px",
           }}
         >
-          <div style={{ display: "flex" }}>Lleva la IA a tu proyecto.</div>
-          <div style={{ display: "flex", color: "#c9553d" }}>Con criterio.</div>
+          <div style={{ display: "flex" }}>Menos trabajo manual.</div>
+          <div style={{ display: "flex", color: "#38674e" }}>Más negocio.</div>
         </div>
         <div
           style={{
@@ -39,8 +39,8 @@ export default function OpenGraphImage() {
             fontSize: 25,
           }}
         >
-          <span>Asesorías sobre proyectos reales</span>
-          <span>franzet.com ↗</span>
+          <span>Tecnología para pymes</span>
+          <span>Mérida, Yucatán</span>
         </div>
       </div>
     ),

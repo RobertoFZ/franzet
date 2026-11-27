@@ -1,18 +1,17 @@
 export const cases = [
   {
     slug: "robertito-dashboard",
-    name: "Robertito Dashboard",
-    category: "Integración de herramientas",
+    name: "Panel de Robertito",
+    category: "Seguimiento del trabajo con agentes",
+    classification: "Proyecto personal",
     description:
-      "Una vista operativa para sesiones de agentes, tickets y revisiones de código.",
-    tags: ["Agentes", "GitHub", "Linear"],
-    focus: "agents",
+      "Reúne en un solo lugar el estado de las acciones que coordina Robertito, un agente que organiza el trabajo de otros agentes.",
     diagram: "dashboard",
     sections: [
       {
         label: "El problema",
-        title: "Entender qué está pasando.",
-        text: "El trabajo con agentes distribuye el contexto entre sesiones, tickets y pull requests. El panel reúne esas fuentes para facilitar su consulta.",
+        title: "Seguir el trabajo que coordina Robertito",
+        text: "Robertito es un agente Hermes que orquesta el trabajo de otros agentes. Como el avance queda repartido entre sesiones, tareas y revisiones de código, el panel reúne esas señales para saber qué está en curso y qué requiere atención.",
       },
       {
         label: "Las decisiones",
@@ -21,8 +20,8 @@ export const cases = [
       },
       {
         label: "Lo que podemos trabajar",
-        title: "Tu propia vista operativa.",
-        text: "Qué necesitas observar, qué fuentes ya tienes y qué información te permitiría decidir mejor. El punto de partida es tu proceso.",
+        title: "Un panel para dar seguimiento a pedidos",
+        text: "Una distribuidora podría usar el mismo patrón para consultar pedidos, pagos y entregas desde una sola vista. El panel mostraría de qué sistema viene cada dato.",
       },
     ],
   },
@@ -30,10 +29,9 @@ export const cases = [
     slug: "software-factory",
     name: "Software Factory",
     category: "Flujos supervisados con IA",
+    classification: "Piloto interno de ingeniería",
     description:
-      "Coordinación de tareas de ingeniería con agentes, validaciones y puntos de aprobación.",
-    tags: ["Orquestación", "Revisión", "Supervisión"],
-    focus: "agents",
+      "Coordina tareas de ingeniería con validaciones y aprobaciones antes de pasar al siguiente paso.",
     diagram: "factory",
     sections: [
       {
@@ -48,8 +46,8 @@ export const cases = [
       },
       {
         label: "Lo que podemos trabajar",
-        title: "Un primer flujo para tu proyecto.",
-        text: "Elegimos una tarea acotada, definimos las instrucciones para el agente y acordamos las comprobaciones y decisiones humanas que necesita.",
+        title: "Aprobaciones en un proceso comercial",
+        text: "Un negocio podría aplicar el mismo patrón para preparar cotizaciones, detectar datos faltantes y pedir aprobación antes de enviarlas.",
       },
     ],
   },
@@ -57,21 +55,20 @@ export const cases = [
     slug: "zinual",
     name: "Zinual",
     category: "Desarrollo de producto",
+    classification: "Proyecto de producto",
     description:
       "Una aplicación de gestión financiera para organizar presupuestos, deudas y gastos.",
-    tags: ["Producto web", "Next.js", "TypeScript"],
-    focus: "decision",
     diagram: null,
     sections: [
       {
         label: "El producto",
         title: "Construir alrededor de un problema.",
-        text: "Zinual reúne herramientas de organización financiera en una aplicación web. Es un caso para conversar sobre alcance, prioridades y decisiones de desarrollo de producto.",
+        text: "Zinual reúne herramientas de organización financiera en una aplicación web. Su alcance parte de tareas concretas de organización del dinero.",
       },
       {
         label: "Lo que podemos trabajar",
-        title: "El siguiente paso de tu aplicación.",
-        text: "Revisamos lo que ya tienes, la necesidad que quieres atender y las alternativas para avanzar con un alcance manejable.",
+        title: "Una aplicación para tu equipo",
+        text: "El mismo enfoque puede aplicarse a una herramienta interna que ayude a registrar y consultar gastos por proyecto.",
       },
     ],
   },

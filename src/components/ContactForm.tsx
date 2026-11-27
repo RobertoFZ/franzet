@@ -1,63 +1,79 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { Arrow } from "./ActionLink";
-import { buildContactDraft, type ContactDraft } from "@/lib/contact-draft";
+import { useEffect, useId, useRef, useState } from "react";
+import { buildContactDraft, buildDiscoveryDraft, type ContactDraft } from "@/lib/contact-draft";
 import { focusOptions, site, type AdvisoryFocus } from "@/lib/site";
 
-const feedbackMessages = {
-  idle: "Si tu aplicación no se abrió, usa el enlace de arriba o copia el mensaje.",
-  copied: "Mensaje copiado. Pégalo en tu correo y envíalo cuando esté listo.",
-  manual:
-    "No pude copiar automáticamente. El mensaje está seleccionado: usa Copiar o Ctrl+C / ⌘C y pégalo en tu correo.",
-  unavailable:
-    "No pude abrir tu aplicación de correo. Puedes copiar el mensaje y enviarlo desde tu cuenta.",
+const messages = {
+  ready: "Borrador preparado. Revísalo y envíalo desde tu aplicación de correo.",
+  copied: "Mensaje copiado. Pégalo en tu correo para enviarlo.",
+  manual: "El navegador no pudo copiar el mensaje. El texto está seleccionado para que puedas copiarlo.",
+  unavailable: "No se pudo abrir tu aplicación de correo. Copia el mensaje para enviarlo desde tu cuenta.",
+  long: "El mensaje es demasiado largo para abrirlo como borrador. Cópialo completo para enviarlo.",
 };
+type Feedback = keyof typeof messages;
 
-export default function ContactForm({
-  initialFocus,
-}: {
-  initialFocus: AdvisoryFocus;
-}) {
-  const [ready, setReady] = useState(false);
+export default function ContactForm({ initialFocus }: { initialFocus?: AdvisoryFocus }) {
+  const advisory = initialFocus !== undefined;
   const [draft, setDraft] = useState<ContactDraft | null>(null);
-  const [feedback, setFeedback] =
-    useState<keyof typeof feedbackMessages>("idle");
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [pending, setPending] = useState(false);
+  const instructionsId = useId();
   const form = useRef<HTMLFormElement>(null);
+  const result = useRef<HTMLDivElement>(null);
   const preview = useRef<HTMLTextAreaElement>(null);
+  const copyInFlight = useRef(false);
   const revision = useRef(0);
 
-  useEffect(() => {
-    setReady(true);
-  }, []);
   useEffect(() => {
     if (feedback === "manual") {
       preview.current?.focus();
       preview.current?.select();
+    } else if (feedback === "long" || feedback === "unavailable") {
+      result.current?.focus();
     }
   }, [feedback, draft]);
 
   function prepare() {
-    if (!form.current?.reportValidity()) return null;
-    const data = new FormData(form.current);
-    const value = (name: string) => String(data.get(name) ?? "");
-    const next = buildContactDraft({
-      name: value("name"),
-      email: value("email"),
-      focus: value("focus"),
-      context: value("context"),
-      link: value("link"),
-    });
+    const currentForm = form.current;
+    if (!currentForm?.reportValidity()) return null;
+    const data = new FormData(currentForm);
+    const value = (name: string) => String(data.get(name) ?? "").trim();
+    const contact = value("contact");
+    const digits = contact.replace(/\D/g, "").length;
+    const validContact = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(contact) ||
+      (/^\+?[\d\s()-]+$/u.test(contact) && digits >= 10 && digits <= 15);
+    const invalid = [
+      { name: "name", valid: value("name").length >= 2, message: "Escribe tu nombre con al menos dos caracteres." },
+      { name: "business", valid: advisory || value("business").length >= 2, message: "Escribe el nombre de tu negocio." },
+      { name: "contact", valid: advisory || validContact, message: "Escribe un correo válido o un número de WhatsApp de 10 a 15 dígitos." },
+      { name: "context", valid: value("context").length >= (advisory ? 20 : 10), message: "Cuéntame un poco más sobre lo que quieres resolver." },
+    ].find((field) => !field.valid);
+    if (invalid) {
+      const field = currentForm.elements.namedItem(invalid.name) as HTMLInputElement | HTMLTextAreaElement;
+      field.setCustomValidity(invalid.message);
+      field.reportValidity();
+      return null;
+    }
+    const details = { name: value("name"), context: value("context") };
+    const next = advisory
+      ? buildContactDraft({ ...details, email: value("email"), focus: value("focus"), link: value("link") })
+      : buildDiscoveryDraft({ ...details, business: value("business"), contact });
     setDraft(next);
     return next;
   }
 
   function openEmail(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (copyInFlight.current) return;
     const next = prepare();
     if (!next) return;
-    setFeedback("idle");
+    if (next.href.length > 1900) {
+      setFeedback("long");
+      return;
+    }
+    setFeedback("ready");
     try {
       window.location.assign(next.href);
     } catch {
@@ -66,23 +82,39 @@ export default function ContactForm({
   }
 
   async function copyMessage() {
+    if (copyInFlight.current) return;
     const next = prepare();
     if (!next) return;
     const version = revision.current;
+    copyInFlight.current = true;
+    setPending(true);
     try {
-      if (!navigator.clipboard?.writeText)
-        throw new Error("Clipboard unavailable");
       await navigator.clipboard.writeText(next.copyText);
       if (revision.current === version) setFeedback("copied");
     } catch {
       if (revision.current === version) setFeedback("manual");
+    } finally {
+      copyInFlight.current = false;
+      setPending(false);
     }
   }
 
-  function clearPreview() {
+  function localizeValidation(event: React.FormEvent<HTMLFormElement>) {
+    const field = event.target;
+    if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) return;
+    if (field.validity.valueMissing) field.setCustomValidity("Completa este campo.");
+    else if (field.validity.typeMismatch) field.setCustomValidity(field.type === "email"
+      ? "Escribe un correo electrónico válido."
+      : "Escribe un enlace completo, por ejemplo, https://ejemplo.mx.");
+    else if (field.validity.tooShort) field.setCustomValidity(`Escribe al menos ${field.minLength} caracteres.`);
+  }
+
+  function clearPreview(event: React.FormEvent<HTMLFormElement>) {
+    const field = event.target;
+    if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) field.setCustomValidity("");
     revision.current++;
     setDraft(null);
-    setFeedback("idle");
+    setFeedback(null);
   }
 
   return (
@@ -90,137 +122,81 @@ export default function ContactForm({
       <form
         ref={form}
         className="rf-form"
+        aria-describedby={instructionsId}
         method="post"
         action={`mailto:${site.email}`}
         encType="text/plain"
         onSubmit={openEmail}
         onChange={clearPreview}
+        onInvalid={localizeValidation}
       >
-        <fieldset className="rf-form-fields">
-          <div className="rf-form-row">
-            <label htmlFor="contact-name">
-              Tu nombre
-              <input
-                id="contact-name"
-                name="name"
-                autoComplete="name"
-                placeholder="¿Cómo te llamas?"
-                minLength={2}
-                maxLength={100}
-                required
-              />
-            </label>
-            <label htmlFor="contact-email">
+        <p className="rf-caption" id={instructionsId}>
+          Abre un borrador en tu aplicación de correo o copia el mensaje para enviarlo desde el navegador.
+        </p>
+        <div className="rf-form-row">
+          <label>
+            Tu nombre
+            <input name="name" autoComplete="name" minLength={2} maxLength={100} required />
+          </label>
+          {advisory ? (
+            <label>
               Correo electrónico
-              <input
-                id="contact-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                placeholder="tu@correo.com"
-                maxLength={254}
-                required
-              />
+              <input name="email" type="email" autoComplete="email" maxLength={254} required />
             </label>
-          </div>
-          <label htmlFor="contact-focus">
+          ) : (
+            <label>
+              Nombre del negocio
+              <input name="business" autoComplete="organization" minLength={2} maxLength={120} required />
+            </label>
+          )}
+        </div>
+        {advisory ? (
+          <label>
             ¿En qué necesitas ayuda?
-            <select id="contact-focus" name="focus" defaultValue={initialFocus}>
-              {focusOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
+            <select name="focus" defaultValue={initialFocus}>
+              {focusOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </select>
           </label>
-          <label htmlFor="contact-context">
-            ¿Qué estás construyendo y qué quieres resolver?
-            <textarea
-              id="contact-context"
-              name="context"
-              rows={5}
-              placeholder="Un poco de contexto, lo que has intentado y el resultado que buscas…"
-              minLength={20}
-              maxLength={4000}
-              required
-            />
+        ) : (
+          <label>
+            Correo electrónico o WhatsApp
+            <input name="contact" autoCapitalize="none" autoCorrect="off" maxLength={254} required />
           </label>
-          <label htmlFor="contact-link">
+        )}
+        <label>
+          {advisory ? "¿Qué estás construyendo y qué quieres resolver?" : "¿Qué te gustaría mejorar?"}
+          <textarea name="context" rows={advisory ? 4 : 3} minLength={advisory ? 20 : 10} maxLength={4000} required />
+        </label>
+        {advisory && (
+          <label>
             Enlace de contexto (opcional)
-            <input
-              id="contact-link"
-              name="link"
-              type="url"
-              placeholder="https://…"
-              maxLength={2000}
-            />
+            <input name="link" type="url" maxLength={2000} />
           </label>
-          <p className="rf-form-privacy">
-            Estos datos se usan en tu navegador para preparar el mensaje. Solo
-            recibiré tu solicitud cuando envíes el correo.{" "}
-            <Link href="/privacidad">Aviso de privacidad</Link>.
-          </p>
-          <div className="rf-form-actions">
-            <button type="submit" className="rf-action" disabled={!ready}>
-              Preparar correo
-              <Arrow />
-            </button>
-            <button
-              type="button"
-              className="rf-text-link"
-              onClick={copyMessage}
-              disabled={!ready}
-            >
-              Copiar mensaje
-              <Arrow />
-            </button>
-          </div>
-          <p className="rf-caption">
-            Se abrirá tu aplicación de correo con el mensaje preparado. Revísalo
-            y pulsa Enviar desde ahí. Si no se abre o el mensaje es largo,
-            puedes copiarlo.
-          </p>
-          <p className="rf-caption">
-            También puedes escribir directamente a{" "}
-            <a href={`mailto:${site.email}`}>{site.email}</a>. No se realiza
-            ningún pago ni reserva.
-          </p>
-          <noscript>
-            <p>
-              Para usar el formulario, activa JavaScript o escribe directamente
-              a <a href={`mailto:${site.email}`}>{site.email}</a>.
-            </p>
-          </noscript>
-        </fieldset>
+        )}
+        <div className="rf-form-actions">
+          <button type="submit" className="rf-action" aria-disabled={pending}>Abrir borrador de correo</button>
+          <button type="button" className="rf-text-link rf-copy-button" onClick={copyMessage} aria-disabled={pending} aria-busy={pending}>
+            {pending ? "Copiando…" : "Copiar mensaje"}
+          </button>
+        </div>
+        <p className="rf-caption"><Link href="/privacidad">Aviso de privacidad</Link></p>
       </form>
-      {draft && (
-        <section className="rf-draft" aria-labelledby="draft-title">
-          <p className="rf-eyebrow">BORRADOR DE TU CORREO</p>
-          <h3 id="draft-title">Tu mensaje está preparado.</h3>
-          <p>
-            Para completar la solicitud, revísalo y envíalo desde tu aplicación
-            de correo.
-          </p>
-          <a className="rf-text-link" href={draft.href}>
-            Abrir mi aplicación de correo
-            <Arrow />
-          </a>
-          <label htmlFor="contact-preview" className="rf-preview-label">
-            Mensaje para revisar o copiar
-          </label>
-          <textarea
-            ref={preview}
-            id="contact-preview"
-            className="rf-message-preview"
-            readOnly
-            rows={9}
-            value={draft.copyText}
-          />
-          <p role="status" className="rf-copy-status">
-            {feedbackMessages[feedback]}
-          </p>
-        </section>
-      )}
+      <noscript>
+        <style>{".rf-form { display: none }"}</style>
+        <p>Para compartir tu solicitud por correo, escribe a <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+      </noscript>
+      <div className="rf-form-result" ref={result} tabIndex={-1}>
+        <p className="rf-form-status" role="status">{feedback && messages[feedback]}</p>
+        {draft && feedback && (
+          <>
+            {draft.href.length <= 1900 && <a className="rf-text-link" href={draft.href}>Abrir mi aplicación de correo</a>}
+            <label>
+              Mensaje para revisar o copiar
+              <textarea ref={preview} readOnly rows={6} value={draft.copyText} />
+            </label>
+          </>
+        )}
+      </div>
     </div>
   );
 }

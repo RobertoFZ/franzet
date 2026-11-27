@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildContactDraft } from "../src/lib/contact-draft";
+import { buildContactDraft, buildDiscoveryDraft } from "../src/lib/contact-draft";
 import { focusOptions, site } from "../src/lib/site";
 
 const input = {
@@ -76,4 +76,21 @@ test("preserves long messages for manual copying", () => {
   const draft = buildContactDraft({ ...input, context });
   assert.ok(draft.copyText.includes(context.trim()));
   assert.equal(new URL(draft.href).searchParams.get("body"), draft.body);
+});
+
+test("prepares a discovery request with the business and preferred reply channel", () => {
+  const context = "Queremos dar seguimiento a cotizaciones & citas.";
+  const draft = buildDiscoveryDraft({
+    name: " Ana Pérez ",
+    business: " Taller José & Cía. ",
+    contact: "+52 999 123 4567",
+    context,
+  });
+  const url = new URL(draft.href);
+  assert.equal(url.pathname, site.email);
+  assert.deepEqual([...url.searchParams.keys()], ["subject", "body"]);
+  assert.equal(url.searchParams.get("subject"), "Llamada introductoria con Franzet");
+  assert.match(draft.copyText, /Nombre: Ana Pérez\r\nNegocio: Taller José & Cía\.\r\nCorreo o WhatsApp: \+52 999 123 4567/);
+  assert.ok(draft.body.includes(context));
+  assert.equal(url.searchParams.get("body"), draft.body);
 });
